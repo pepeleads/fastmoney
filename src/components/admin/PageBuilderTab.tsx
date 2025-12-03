@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,318 +6,203 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Save, Upload, Eye, Monitor, Smartphone } from "lucide-react";
+import { Save } from "lucide-react";
 
 interface PageBuilderSettings {
+  relatedSearch: string;
   logoUrl: string;
-  logoPosition: "top-left" | "top-center" | "top-right";
-  logoSize: string;
   mainImageUrl: string;
-  imageRatio: "16:9" | "4:3" | "1:1" | "21:9";
   headline: string;
-  headlineFontSize: string;
-  headlineColor: string;
-  headlineAlign: "left" | "center" | "right";
   description: string;
-  descriptionFontSize: string;
-  descriptionColor: string;
+  emailPlaceholder: string;
   ctaButtonText: string;
-  ctaButtonColor: string;
   backgroundColor: string;
   backgroundImageUrl: string;
+  targetUrl: string;
 }
 
 const defaultSettings: PageBuilderSettings = {
+  relatedSearch: "",
   logoUrl: "",
-  logoPosition: "top-center",
-  logoSize: "120",
   mainImageUrl: "",
-  imageRatio: "16:9",
-  headline: "Welcome to Our Platform",
-  headlineFontSize: "48",
-  headlineColor: "#000000",
-  headlineAlign: "center",
-  description: "Join thousands of users already benefiting from our service.",
-  descriptionFontSize: "18",
-  descriptionColor: "#666666",
-  ctaButtonText: "Get Started Now",
-  ctaButtonColor: "#6366f1",
+  headline: "",
+  description: "",
+  emailPlaceholder: "Enter your email",
+  ctaButtonText: "Get Started",
   backgroundColor: "#ffffff",
   backgroundImageUrl: "",
+  targetUrl: "",
 };
+
+// Mock related searches - in a real app, this would come from your database
+const relatedSearches = [
+  { id: "1", name: "Celebrity News & Drama (WR 2, Pre 2)" },
+  { id: "2", name: "Tech Updates & Reviews" },
+  { id: "3", name: "Health & Wellness Tips" },
+  { id: "4", name: "Finance & Investment" },
+];
 
 const PageBuilderTab = () => {
   const [settings, setSettings] = useState<PageBuilderSettings>(defaultSettings);
-  const [email, setEmail] = useState("");
-  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
 
-  const handleImageUpload = (field: "logoUrl" | "mainImageUrl" | "backgroundImageUrl", event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSettings({ ...settings, [field]: reader.result as string });
-      };
-      reader.readAsDataURL(file);
+  useEffect(() => {
+    const saved = localStorage.getItem("pageBuilderSettings");
+    if (saved) {
+      try {
+        setSettings(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to load settings");
+      }
     }
-  };
+  }, []);
 
   const handleSave = () => {
     localStorage.setItem("pageBuilderSettings", JSON.stringify(settings));
-    toast.success("Page settings saved successfully!");
-  };
-
-  const getImageAspectRatio = () => {
-    const ratios = {
-      "16:9": "aspect-video",
-      "4:3": "aspect-[4/3]",
-      "1:1": "aspect-square",
-      "21:9": "aspect-[21/9]",
-    };
-    return ratios[settings.imageRatio];
-  };
-
-  const getLogoPosition = () => {
-    const positions = {
-      "top-left": "justify-start",
-      "top-center": "justify-center",
-      "top-right": "justify-end",
-    };
-    return positions[settings.logoPosition];
-  };
-
-  const getTextAlign = () => {
-    const aligns = {
-      left: "text-left",
-      center: "text-center",
-      right: "text-right",
-    };
-    return aligns[settings.headlineAlign];
+    toast.success("Pre-Landing Page updated successfully!");
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Editor Panel */}
-      <div className="space-y-6">
-        <Card className="p-6 bg-card border-border">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Pre-Landing Page Builder</h2>
-          
-          {/* Logo Settings */}
-          <div className="space-y-4 mb-6 pb-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Logo Settings</h3>
-            <div>
-              <Label htmlFor="logo" className="text-foreground">Upload Logo</Label>
-              <Input
-                id="logo"
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload("logoUrl", e)}
-                className="mt-2"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="logoPosition" className="text-foreground">Position</Label>
-                <Select
-                  value={settings.logoPosition}
-                  onValueChange={(value: any) => setSettings({ ...settings, logoPosition: value })}
-                >
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="top-left">Top Left</SelectItem>
-                    <SelectItem value="top-center">Top Center</SelectItem>
-                    <SelectItem value="top-right">Top Right</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="logoSize" className="text-foreground">Size (px)</Label>
-                <Input
-                  id="logoSize"
-                  type="number"
-                  value={settings.logoSize}
-                  onChange={(e) => setSettings({ ...settings, logoSize: e.target.value })}
-                  className="mt-2"
-                  min="50"
-                  max="300"
-                />
-              </div>
-            </div>
+    <div className="max-w-3xl mx-auto">
+      <Card className="p-6 bg-card border-border">
+        <h2 className="text-xl font-bold text-foreground mb-6">Pre-Landing Page Builder</h2>
+        
+        <div className="space-y-5">
+          {/* Select Related Search */}
+          <div>
+            <Label htmlFor="relatedSearch" className="text-foreground text-sm">Select Related Search</Label>
+            <Select
+              value={settings.relatedSearch}
+              onValueChange={(value) => setSettings({ ...settings, relatedSearch: value })}
+            >
+              <SelectTrigger className="mt-1.5">
+                <SelectValue placeholder="Select a related search..." />
+              </SelectTrigger>
+              <SelectContent>
+                {relatedSearches.map((search) => (
+                  <SelectItem key={search.id} value={search.id}>
+                    {search.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          {/* Main Image Settings */}
-          <div className="space-y-4 mb-6 pb-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Main Image</h3>
-            <div>
-              <Label htmlFor="mainImage" className="text-foreground">Upload Main Image</Label>
+          <div className="border-t border-border pt-5">
+            <h3 className="text-base font-semibold text-foreground mb-4">Edit Pre-Landing Page</h3>
+            
+            {/* Logo URL */}
+            <div className="mb-4">
+              <Label htmlFor="logoUrl" className="text-foreground text-sm">Logo URL</Label>
               <Input
-                id="mainImage"
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload("mainImageUrl", e)}
-                className="mt-2"
+                id="logoUrl"
+                value={settings.logoUrl}
+                onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
+                placeholder="https://example.com/logo.png"
+                className="mt-1.5"
               />
             </div>
-            <div>
-              <Label htmlFor="imageRatio" className="text-foreground">Aspect Ratio</Label>
-              <Select
-                value={settings.imageRatio}
-                onValueChange={(value: any) => setSettings({ ...settings, imageRatio: value })}
-              >
-                <SelectTrigger className="mt-2">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="16:9">16:9 (Landscape)</SelectItem>
-                  <SelectItem value="4:3">4:3 (Standard)</SelectItem>
-                  <SelectItem value="1:1">1:1 (Square)</SelectItem>
-                  <SelectItem value="21:9">21:9 (Ultrawide)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          {/* Headline Settings */}
-          <div className="space-y-4 mb-6 pb-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Headline</h3>
-            <div>
-              <Label htmlFor="headline" className="text-foreground">Headline Text</Label>
+            {/* Main Image URL */}
+            <div className="mb-4">
+              <Label htmlFor="mainImageUrl" className="text-foreground text-sm">Main Image URL</Label>
+              <Input
+                id="mainImageUrl"
+                value={settings.mainImageUrl}
+                onChange={(e) => setSettings({ ...settings, mainImageUrl: e.target.value })}
+                placeholder="https://example.com/main-image.jpg"
+                className="mt-1.5"
+              />
+            </div>
+
+            {/* Headline */}
+            <div className="mb-4">
+              <Label htmlFor="headline" className="text-foreground text-sm">Headline</Label>
               <Input
                 id="headline"
                 value={settings.headline}
                 onChange={(e) => setSettings({ ...settings, headline: e.target.value })}
-                className="mt-2"
+                placeholder="Celebrity News & Drama"
+                className="mt-1.5"
               />
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="headlineFontSize" className="text-foreground">Font Size (px)</Label>
-                <Input
-                  id="headlineFontSize"
-                  type="number"
-                  value={settings.headlineFontSize}
-                  onChange={(e) => setSettings({ ...settings, headlineFontSize: e.target.value })}
-                  className="mt-2"
-                  min="20"
-                  max="80"
-                />
-              </div>
-              <div>
-                <Label htmlFor="headlineColor" className="text-foreground">Color</Label>
-                <Input
-                  id="headlineColor"
-                  type="color"
-                  value={settings.headlineColor}
-                  onChange={(e) => setSettings({ ...settings, headlineColor: e.target.value })}
-                  className="mt-2 h-10"
-                />
-              </div>
-              <div>
-                <Label htmlFor="headlineAlign" className="text-foreground">Alignment</Label>
-                <Select
-                  value={settings.headlineAlign}
-                  onValueChange={(value: any) => setSettings({ ...settings, headlineAlign: value })}
-                >
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="left">Left</SelectItem>
-                    <SelectItem value="center">Center</SelectItem>
-                    <SelectItem value="right">Right</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
 
-          {/* Description Settings */}
-          <div className="space-y-4 mb-6 pb-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Description</h3>
-            <div>
-              <Label htmlFor="description" className="text-foreground">Description Text</Label>
+            {/* Description */}
+            <div className="mb-4">
+              <Label htmlFor="description" className="text-foreground text-sm">Description</Label>
               <Textarea
                 id="description"
                 value={settings.description}
                 onChange={(e) => setSettings({ ...settings, description: e.target.value })}
-                className="mt-2 min-h-[80px]"
+                placeholder="Describe what users will get..."
+                className="mt-1.5 min-h-[80px]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="descriptionFontSize" className="text-foreground">Font Size (px)</Label>
-                <Input
-                  id="descriptionFontSize"
-                  type="number"
-                  value={settings.descriptionFontSize}
-                  onChange={(e) => setSettings({ ...settings, descriptionFontSize: e.target.value })}
-                  className="mt-2"
-                  min="12"
-                  max="32"
-                />
-              </div>
-              <div>
-                <Label htmlFor="descriptionColor" className="text-foreground">Color</Label>
-                <Input
-                  id="descriptionColor"
-                  type="color"
-                  value={settings.descriptionColor}
-                  onChange={(e) => setSettings({ ...settings, descriptionColor: e.target.value })}
-                  className="mt-2 h-10"
-                />
-              </div>
-            </div>
-          </div>
 
-          {/* CTA Button Settings */}
-          <div className="space-y-4 mb-6 pb-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Call-to-Action Button</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="ctaButtonText" className="text-foreground">Button Text</Label>
-                <Input
-                  id="ctaButtonText"
-                  value={settings.ctaButtonText}
-                  onChange={(e) => setSettings({ ...settings, ctaButtonText: e.target.value })}
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label htmlFor="ctaButtonColor" className="text-foreground">Button Color</Label>
-                <Input
-                  id="ctaButtonColor"
-                  type="color"
-                  value={settings.ctaButtonColor}
-                  onChange={(e) => setSettings({ ...settings, ctaButtonColor: e.target.value })}
-                  className="mt-2 h-10"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Background Settings */}
-          <div className="space-y-4 mb-6">
-            <h3 className="text-lg font-semibold text-foreground">Background</h3>
-            <div>
-              <Label htmlFor="backgroundColor" className="text-foreground">Background Color</Label>
+            {/* Email Placeholder */}
+            <div className="mb-4">
+              <Label htmlFor="emailPlaceholder" className="text-foreground text-sm">Email Placeholder</Label>
               <Input
-                id="backgroundColor"
-                type="color"
-                value={settings.backgroundColor}
-                onChange={(e) => setSettings({ ...settings, backgroundColor: e.target.value })}
-                className="mt-2 h-10"
+                id="emailPlaceholder"
+                value={settings.emailPlaceholder}
+                onChange={(e) => setSettings({ ...settings, emailPlaceholder: e.target.value })}
+                placeholder="Enter your email"
+                className="mt-1.5"
               />
             </div>
-            <div>
-              <Label htmlFor="backgroundImage" className="text-foreground">Background Image (Optional)</Label>
+
+            {/* CTA Button Text */}
+            <div className="mb-4">
+              <Label htmlFor="ctaButtonText" className="text-foreground text-sm">CTA Button Text</Label>
               <Input
-                id="backgroundImage"
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload("backgroundImageUrl", e)}
-                className="mt-2"
+                id="ctaButtonText"
+                value={settings.ctaButtonText}
+                onChange={(e) => setSettings({ ...settings, ctaButtonText: e.target.value })}
+                placeholder="Get Started"
+                className="mt-1.5"
+              />
+            </div>
+
+            {/* Background Color */}
+            <div className="mb-4">
+              <Label htmlFor="backgroundColor" className="text-foreground text-sm">Background Color</Label>
+              <div className="flex gap-2 mt-1.5">
+                <Input
+                  id="backgroundColor"
+                  type="color"
+                  value={settings.backgroundColor}
+                  onChange={(e) => setSettings({ ...settings, backgroundColor: e.target.value })}
+                  className="w-16 h-10 p-1 cursor-pointer"
+                />
+                <Input
+                  value={settings.backgroundColor}
+                  onChange={(e) => setSettings({ ...settings, backgroundColor: e.target.value })}
+                  placeholder="#ffffff"
+                  className="flex-1"
+                />
+              </div>
+            </div>
+
+            {/* Background Image URL */}
+            <div className="mb-4">
+              <Label htmlFor="backgroundImageUrl" className="text-foreground text-sm">Background Image URL (optional)</Label>
+              <Input
+                id="backgroundImageUrl"
+                value={settings.backgroundImageUrl}
+                onChange={(e) => setSettings({ ...settings, backgroundImageUrl: e.target.value })}
+                placeholder="https://example.com/background.jpg"
+                className="mt-1.5"
+              />
+            </div>
+
+            {/* Target URL */}
+            <div className="mb-6">
+              <Label htmlFor="targetUrl" className="text-foreground text-sm">Target URL (where to redirect after email capture)</Label>
+              <Input
+                id="targetUrl"
+                value={settings.targetUrl}
+                onChange={(e) => setSettings({ ...settings, targetUrl: e.target.value })}
+                placeholder="https://example.com"
+                className="mt-1.5"
               />
             </div>
           </div>
@@ -326,112 +211,10 @@ const PageBuilderTab = () => {
             onClick={handleSave}
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            <Save className="w-4 h-4 mr-2" />
-            Save Page Settings
+            Update Pre-Landing Page
           </Button>
-        </Card>
-      </div>
-
-      {/* Preview Panel */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-foreground">Preview</h3>
-          <div className="flex gap-2">
-            <Button
-              variant={previewMode === "desktop" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPreviewMode("desktop")}
-            >
-              <Monitor className="w-4 h-4" />
-            </Button>
-            <Button
-              variant={previewMode === "mobile" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPreviewMode("mobile")}
-            >
-              <Smartphone className="w-4 h-4" />
-            </Button>
-          </div>
         </div>
-
-        <Card className={`overflow-hidden ${previewMode === "mobile" ? "max-w-[375px] mx-auto" : ""}`}>
-          <div 
-            className="min-h-[600px] p-8"
-            style={{ 
-              backgroundColor: settings.backgroundColor,
-              backgroundImage: settings.backgroundImageUrl ? `url(${settings.backgroundImageUrl})` : "none",
-              backgroundSize: "cover",
-              backgroundPosition: "center"
-            }}
-          >
-            {/* Logo */}
-            {settings.logoUrl && (
-              <div className={`flex ${getLogoPosition()} mb-8`}>
-                <img 
-                  src={settings.logoUrl} 
-                  alt="Logo" 
-                  style={{ width: `${settings.logoSize}px`, height: "auto" }}
-                />
-              </div>
-            )}
-
-            {/* Main Content */}
-            <div className="max-w-2xl mx-auto space-y-6">
-              {/* Main Image */}
-              {settings.mainImageUrl && (
-                <div className={`w-full ${getImageAspectRatio()} bg-muted rounded-lg overflow-hidden mb-8`}>
-                  <img 
-                    src={settings.mainImageUrl} 
-                    alt="Main" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-
-              {/* Headline */}
-              <h1 
-                className={`font-bold ${getTextAlign()}`}
-                style={{ 
-                  fontSize: `${settings.headlineFontSize}px`,
-                  color: settings.headlineColor,
-                  lineHeight: "1.2"
-                }}
-              >
-                {settings.headline}
-              </h1>
-
-              {/* Description */}
-              <p 
-                className={getTextAlign()}
-                style={{ 
-                  fontSize: `${settings.descriptionFontSize}px`,
-                  color: settings.descriptionColor,
-                  lineHeight: "1.6"
-                }}
-              >
-                {settings.description}
-              </p>
-
-              {/* Email Form */}
-              <div className={`flex flex-col sm:flex-row gap-3 mt-8 ${settings.headlineAlign === "center" ? "justify-center" : ""}`}>
-                <Input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="flex-1 max-w-md bg-white"
-                />
-                <Button 
-                  style={{ backgroundColor: settings.ctaButtonColor }}
-                  className="text-white hover:opacity-90"
-                >
-                  {settings.ctaButtonText}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
+      </Card>
     </div>
   );
 };
